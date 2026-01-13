@@ -12,6 +12,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Sneaker> Sneakers { get; set; }
     public DbSet<User> Users { get; set; }
+    public DbSet<Article> Articles { get; set; }
+    public DbSet<GalleryImage> GalleryImages { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,6 +29,29 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.Size).HasMaxLength(10);
             entity.Property(e => e.Color).HasMaxLength(50);
             entity.Property(e => e.ImageUrl).HasMaxLength(500);
+        });
+
+        modelBuilder.Entity<Article>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.ThumbnailData).IsRequired();
+            entity.Property(e => e.ThumbnailContentType).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Content).IsRequired();
+
+            entity.HasOne(e => e.CreatedByUser)
+                .WithMany()
+                .HasForeignKey(e => e.CreatedByUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<GalleryImage>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.FileName).IsRequired().HasMaxLength(255);
+            entity.Property(e => e.ContentType).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Data).IsRequired();
+            entity.Property(e => e.CreatedAt).IsRequired();
         });
     }
 }
