@@ -62,6 +62,7 @@ public class ArticlesController : ControllerBase
         var article = new Article
         {
             Title = dto.Title,
+            Category = dto.Category,
             ThumbnailData = thumbnailBytes,
             ThumbnailContentType = dto.Thumbnail.ContentType,
             Content = dto.Content,
@@ -83,6 +84,7 @@ public class ArticlesController : ControllerBase
             {
                 article.Id,
                 article.Title,
+                article.Category,
                 ThumbnailUrl = thumbnailUrl,
                 article.Content,
                 article.ReadCount,
@@ -111,6 +113,7 @@ public class ArticlesController : ControllerBase
             {
                 a.Id,
                 a.Title,
+                a.Category,
                 ThumbnailUrl = $"{Request.Scheme}://{Request.Host}/api/articles/{a.Id}/thumbnail.jpeg",
                 a.Content,
                 a.ReadCount,
@@ -166,6 +169,7 @@ public class ArticlesController : ControllerBase
         {
             article.Id,
             article.Title,
+            article.Category,
             ThumbnailUrl = $"{Request.Scheme}://{Request.Host}/api/articles/{article.Id}/thumbnail.jpeg",
             article.Content,
             article.ReadCount,

@@ -11,6 +11,10 @@ public class Article
     public string Title { get; set; } = string.Empty;
 
     [Required]
+    [MaxLength(100)]
+    public string Category { get; set; } = string.Empty;
+
+    [Required]
     public byte[] ThumbnailData { get; set; } = Array.Empty<byte>();
 
     [Required]
