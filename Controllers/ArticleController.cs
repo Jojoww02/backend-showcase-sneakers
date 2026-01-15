@@ -51,6 +51,14 @@ public class ArticlesController : ControllerBase
             thumbnailBytes = ms.ToArray();
         }
 
+        int readingTime = 0;
+        if (!string.IsNullOrWhiteSpace(dto.Content))
+        {
+            var wordCount = dto.Content.Split(new[] { ' ', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Length;
+            readingTime = (int)Math.Ceiling(wordCount / 200.0);
+            if (readingTime < 1) readingTime = 1;
+        }
+
         var article = new Article
         {
             Title = dto.Title,
@@ -58,7 +66,8 @@ public class ArticlesController : ControllerBase
             ThumbnailContentType = dto.Thumbnail.ContentType,
             Content = dto.Content,
             CreatedByUserId = userId,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            ReadingTime = readingTime
         };
 
         _context.Articles.Add(article);
@@ -75,6 +84,8 @@ public class ArticlesController : ControllerBase
                 article.Title,
                 ThumbnailUrl = thumbnailUrl,
                 article.Content,
+                article.ReadCount,
+                article.ReadingTime,
                 article.CreatedAt,
                 article.CreatedByUserId
             }
@@ -82,10 +93,18 @@ public class ArticlesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll([FromQuery] int? id)
     {
-        var list = await _context.Articles
+        var query = _context.Articles
             .Include(a => a.CreatedByUser)
+            .AsQueryable();
+
+        if (id.HasValue)
+        {
+            query = query.Where(a => a.Id == id.Value);
+        }
+
+        var list = await query
             .OrderByDescending(a => a.CreatedAt)
             .Select(a => new
             {
@@ -93,6 +112,8 @@ public class ArticlesController : ControllerBase
                 a.Title,
                 ThumbnailUrl = "/api/Articles/" + a.Id + "/thumbnail",
                 a.Content,
+                a.ReadCount,
+                a.ReadingTime,
                 a.CreatedAt,
                 a.UpdatedAt,
                 CreatedBy = new
@@ -122,5 +143,39 @@ public class ArticlesController : ControllerBase
         }
 
         return File(article.ThumbnailData, article.ThumbnailContentType);
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetById([FromRoute] int id)
+    {
+        var article = await _context.Articles
+            .Include(a => a.CreatedByUser)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (article == null)
+        {
+            return NotFound(new { message = "Artikel tidak ditemukan." });
+        }
+
+        article.ReadCount++;
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            article.Id,
+            article.Title,
+            ThumbnailUrl = "/api/Articles/" + article.Id + "/thumbnail",
+            article.Content,
+            article.ReadCount,
+            article.ReadingTime,
+            article.CreatedAt,
+            article.UpdatedAt,
+            CreatedBy = new
+            {
+                article.CreatedByUserId,
+                Name = article.CreatedByUser != null ? article.CreatedByUser.FullName : null,
+                Email = article.CreatedByUser != null ? article.CreatedByUser.Email : null
+            }
+        });
     }
 }

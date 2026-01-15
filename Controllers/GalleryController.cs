@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using BackendShowcaseSneakers.Data;
 using BackendShowcaseSneakers.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -22,6 +23,12 @@ public class GalleryController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Upload([FromForm] BackendShowcaseSneakers.Models.Dto.UploadImageDto dto)
     {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out var userId))
+        {
+            return Unauthorized(new { message = "Token tidak valid." });
+        }
+
         var image = dto.Image;
         if (image == null || image.Length == 0)
             return BadRequest(new { message = "File gambar wajib diupload." });
@@ -45,7 +52,8 @@ public class GalleryController : ControllerBase
             FileName = image.FileName,
             ContentType = image.ContentType,
             Data = bytes,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            CreatedByUserId = userId
         };
 
         _context.GalleryImages.Add(entity);
@@ -67,6 +75,7 @@ public class GalleryController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var list = await _context.GalleryImages
+            .Include(g => g.CreatedByUser)
             .OrderByDescending(g => g.CreatedAt)
             .Select(g => new
             {
@@ -74,6 +83,8 @@ public class GalleryController : ControllerBase
                 g.FileName,
                 g.ContentType,
                 g.CreatedAt,
+                UploadedBy = g.CreatedByUser != null ? g.CreatedByUser.FullName : null,
+                UploadedByUserId = g.CreatedByUserId,
                 url = "/api/Gallery/" + g.Id
             })
             .ToListAsync();
