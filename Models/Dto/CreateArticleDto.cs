@@ -10,6 +10,10 @@ public class CreateArticleDto
     public string Title { get; set; } = string.Empty;
 
     [Required]
+    [MaxLength(100)]
+    public string Category { get; set; } = string.Empty;
+
+    [Required]
     public IFormFile Thumbnail { get; set; } = default!;
 
     [Required]
