@@ -59,7 +59,8 @@ public class GalleryController : ControllerBase
         _context.GalleryImages.Add(entity);
         await _context.SaveChangesAsync();
 
-        var url = $"/api/Gallery/{entity.Id}";
+        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var url = $"{baseUrl}/api/Gallery/{entity.Id}";
 
         return Ok(new
         {
@@ -74,6 +75,8 @@ public class GalleryController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
+        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+
         var list = await _context.GalleryImages
             .Include(g => g.CreatedByUser)
             .OrderByDescending(g => g.CreatedAt)
@@ -85,7 +88,7 @@ public class GalleryController : ControllerBase
                 g.CreatedAt,
                 UploadedBy = g.CreatedByUser != null ? g.CreatedByUser.FullName : null,
                 UploadedByUserId = g.CreatedByUserId,
-                url = "/api/Gallery/" + g.Id
+                url = $"{baseUrl}/api/Gallery/{g.Id}"
             })
             .ToListAsync();
 

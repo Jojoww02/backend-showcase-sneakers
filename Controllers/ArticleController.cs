@@ -73,7 +73,8 @@ public class ArticlesController : ControllerBase
         _context.Articles.Add(article);
         await _context.SaveChangesAsync();
 
-        var thumbnailUrl = $"/api/Articles/{article.Id}/thumbnail";
+        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var thumbnailUrl = $"{baseUrl}/api/articles/{article.Id}/thumbnail.jpeg";
 
         return Ok(new
         {
@@ -110,7 +111,7 @@ public class ArticlesController : ControllerBase
             {
                 a.Id,
                 a.Title,
-                ThumbnailUrl = "/api/Articles/" + a.Id + "/thumbnail",
+                ThumbnailUrl = $"{Request.Scheme}://{Request.Host}/api/articles/{a.Id}/thumbnail.jpeg",
                 a.Content,
                 a.ReadCount,
                 a.ReadingTime,
@@ -129,6 +130,7 @@ public class ArticlesController : ControllerBase
     }
 
     [HttpGet("{id:int}/thumbnail")]
+    [HttpGet("{id:int}/thumbnail.jpeg")]
     public async Task<IActionResult> GetThumbnail([FromRoute] int id)
     {
         var article = await _context.Articles.FindAsync(id);
@@ -164,7 +166,7 @@ public class ArticlesController : ControllerBase
         {
             article.Id,
             article.Title,
-            ThumbnailUrl = "/api/Articles/" + article.Id + "/thumbnail",
+            ThumbnailUrl = $"{Request.Scheme}://{Request.Host}/api/articles/{article.Id}/thumbnail.jpeg",
             article.Content,
             article.ReadCount,
             article.ReadingTime,
