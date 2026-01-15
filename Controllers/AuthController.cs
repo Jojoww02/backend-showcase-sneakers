@@ -124,12 +124,17 @@ public class AuthController : ControllerBase
             return NotFound(new { message = "User tidak ditemukan." });
         }
 
+        var totalArticles = await _context.Articles.CountAsync(a => a.CreatedByUserId == userId);
+        var totalGalleryImages = await _context.GalleryImages.CountAsync(g => g.CreatedByUserId == userId);
+
         return Ok(new
         {
             user.Id,
             user.Email,
             user.FullName,
-            user.CreatedAt
+            user.CreatedAt,
+            totalArticles,
+            totalGalleryImages
         });
     }
     private string GenerateJwtToken(User user)
@@ -151,5 +156,12 @@ public class AuthController : ControllerBase
 
         var token = tokenHandler.CreateToken(tokenDescriptor);
         return tokenHandler.WriteToken(token);
+    }
+
+    [HttpPost("logout")]
+    [Authorize]
+    public IActionResult Logout()
+    {
+        return Ok(new { message = "Logout berhasil. Silakan hapus token di client." });
     }
 }

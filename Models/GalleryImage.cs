@@ -18,4 +18,7 @@ public class GalleryImage
     public byte[] Data { get; set; } = Array.Empty<byte>();
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public int? CreatedByUserId { get; set; }
+    public User? CreatedByUser { get; set; }
 }

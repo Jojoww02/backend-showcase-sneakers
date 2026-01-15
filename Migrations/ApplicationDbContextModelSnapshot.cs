@@ -40,6 +40,12 @@ namespace BackendShowcaseSneakers.Migrations
                     b.Property<int>("CreatedByUserId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ReadCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReadingTime")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ThumbnailContentType")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -80,6 +86,9 @@ namespace BackendShowcaseSneakers.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("integer");
+
                     b.Property<byte[]>("Data")
                         .IsRequired()
                         .HasColumnType("bytea");
@@ -90,6 +99,8 @@ namespace BackendShowcaseSneakers.Migrations
                         .HasColumnType("character varying(255)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
 
                     b.ToTable("GalleryImages");
                 });
@@ -190,6 +201,16 @@ namespace BackendShowcaseSneakers.Migrations
                         .HasForeignKey("CreatedByUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+                });
+
+            modelBuilder.Entity("BackendShowcaseSneakers.Models.GalleryImage", b =>
+                {
+                    b.HasOne("BackendShowcaseSneakers.Models.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("CreatedByUser");
                 });

@@ -20,6 +20,10 @@ public class Article
     [Required]
     public string Content { get; set; } = string.Empty;
 
+    public int ReadCount { get; set; } = 0;
+
+    public int ReadingTime { get; set; } = 0;
+
     public int CreatedByUserId { get; set; }
     public User? CreatedByUser { get; set; }
 

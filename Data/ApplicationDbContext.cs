@@ -52,6 +52,11 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.ContentType).IsRequired().HasMaxLength(100);
             entity.Property(e => e.Data).IsRequired();
             entity.Property(e => e.CreatedAt).IsRequired();
+
+            entity.HasOne(e => e.CreatedByUser)
+                .WithMany()
+                .HasForeignKey(e => e.CreatedByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }
