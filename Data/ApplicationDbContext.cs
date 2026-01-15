@@ -35,6 +35,7 @@ public class ApplicationDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Category).IsRequired().HasMaxLength(100);
             entity.Property(e => e.ThumbnailData).IsRequired();
             entity.Property(e => e.ThumbnailContentType).IsRequired().HasMaxLength(100);
             entity.Property(e => e.Content).IsRequired();
